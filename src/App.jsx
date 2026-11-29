@@ -3,34 +3,72 @@ import { Github, Linkedin, Map } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 function App() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Inicializa imediatamente com os últimos dados salvos no navegador (abre sem delay)
+  const [data, setData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('praticagem_cached_data');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  // Se já temos dados no cache local, loading começa falso (abre direto na tabela)
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !localStorage.getItem('praticagem_cached_data');
+    } catch {
+      return true;
+    }
+  });
+  const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
       try {
-        // Adiciona timestamp para evitar cache do navegador
-        const response = await fetch(`./data.json?t=${new Date().getTime()}`);
+        setIsUpdating(true);
+        // Adiciona timestamp e cache: no-store para garantir dados frescos do servidor
+        const response = await fetch(`./data.json?t=${Date.now()}`, {
+          cache: 'no-store'
+        });
         if (!response.ok) {
           throw new Error('Aguardando sincronização de dados...');
         }
         const json = await response.json();
-        setData(json);
+        if (isMounted && json && json.navios) {
+          setData(json);
+          setError(null);
+          try {
+            localStorage.setItem('praticagem_cached_data', JSON.stringify(json));
+          } catch (e) {
+            console.warn('Erro ao salvar no localStorage:', e);
+          }
+        }
       } catch (err) {
-        setError(err.message);
+        if (isMounted && !data) {
+          setError(err.message);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+          setIsUpdating(false);
+        }
       }
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 60000); // 1 min refresh
-    return () => clearInterval(interval);
+    // Atualização automática em segundo plano a cada 30 segundos (sem precisar de F5)
+    const interval = setInterval(fetchData, 30000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
-  if (loading) return <div className="loading">Carregando dados da Praticagem...</div>;
-  if (error) return <div className="error">{error} <br/> <small>Verifique se o Scraper rodou.</small></div>;
+  if (loading && !data) return <div className="loading">Carregando dados da Praticagem...</div>;
+  if (error && !data) return <div className="error">{error} <br/> <small>Verifique a conexão com a internet.</small></div>;
   if (!data) return null;
 
   const { navios, barra_info, ultima_atualizacao } = data;
@@ -49,7 +87,10 @@ function App() {
             <span className="badge">LIVE</span>
         </div>
         <div className="meta">
-          <p>Última atualização: {ultima_atualizacao}</p>
+          <p>
+            Última atualização: {ultima_atualizacao}
+            {isUpdating && <span style={{ opacity: 0.6, fontSize: '0.85em', marginLeft: '6px' }}>🔄</span>}
+          </p>
           <div className={`status-barra ${barra_info.restrita ? 'restrita' : 'aberta'}`}>
             <span className="icon">{barra_info.restrita ? '🚫' : '✅'}</span>
             <span>{barra_info.mensagem}</span>

@@ -57,9 +57,22 @@ async def scraper_background_loop():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Carrega cache inicial imediatamente
+    # 1. Carrega dados do disco como base inicial
     load_initial_data()
-    # Inicia a tarefa em segundo plano
+    
+    # 2. Executa a primeira raspagem no boot para garantir que os dados estejam 100% frescos
+    loop = asyncio.get_running_loop()
+    try:
+        print("[BOOT] Atualizando dados da Praticagem no boot do servidor...")
+        fresh_data = await loop.run_in_executor(None, scrape_data)
+        if fresh_data and fresh_data.get("navios"):
+            global cached_data
+            cached_data = fresh_data
+            print(f"[BOOT] Dados atualizados com sucesso: {fresh_data.get('ultima_atualizacao')}")
+    except Exception as e:
+        print(f"[BOOT] Aviso na raspagem inicial: {e}")
+
+    # 3. Inicia o loop assíncrono em segundo plano a cada 5 minutos
     task = asyncio.create_task(scraper_background_loop())
     yield
     task.cancel()
@@ -86,7 +99,8 @@ async def get_data():
     if cached_data is None:
         load_initial_data()
     
-    if cached_data is not None:
+    # Se já temos dados válidos no cache, entrega imediatamente com anti-cache
+    if cached_data is not None and cached_data.get("navios"):
         return JSONResponse(
             content=cached_data,
             headers={
@@ -95,6 +109,21 @@ async def get_data():
                 "Expires": "0"
             }
         )
+        
+    # Caso ainda esteja vazio no primeiro instante, executa coleta rápida (3s)
+    loop = asyncio.get_running_loop()
+    fresh_data = await loop.run_in_executor(None, scrape_data)
+    if fresh_data and fresh_data.get("navios"):
+        cached_data = fresh_data
+        return JSONResponse(
+            content=cached_data,
+            headers={
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0"
+            }
+        )
+
     return JSONResponse(
         status_code=503,
         content={"error": "Dados em processo de coleta. Tente novamente em alguns segundos."}
