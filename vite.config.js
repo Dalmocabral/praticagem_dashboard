@@ -10,7 +10,19 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['pwa-icon.svg'],
       workbox: {
-        navigateFallbackDenylist: [/^\/data\.json/, /^\/healthz/, /^\/ping/, /^\/api\//],
+        cleanupOutdatedCaches: true,
+        globPatterns: [],
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'html-cache',
+              networkTimeoutSeconds: 5,
+            },
+          },
+        ],
       },
       manifest: {
         name: 'Praticagem Rio Dashboard',

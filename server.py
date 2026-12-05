@@ -122,13 +122,20 @@ if os.path.exists(DIST_DIR):
 
     @app.get("/{full_path:path}")
     async def serve_frontend(full_path: str):
+        no_cache_headers = {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        }
         # Se for um arquivo estático específico da raiz (como pwa-icon.svg, sw.js, etc.)
         target_file = os.path.join(DIST_DIR, full_path)
         if full_path and os.path.isfile(target_file):
+            if full_path in {"index.html", "sw.js", "registerSW.js", "manifest.webmanifest"}:
+                return FileResponse(target_file, headers=no_cache_headers)
             return FileResponse(target_file)
         
-        # Qualquer outra rota entrega o index.html (SPA Fallback)
-        return FileResponse(os.path.join(DIST_DIR, "index.html"))
+        # Qualquer outra rota entrega o index.html sem cache (SPA Fallback)
+        return FileResponse(os.path.join(DIST_DIR, "index.html"), headers=no_cache_headers)
 else:
     @app.get("/")
     async def index():
