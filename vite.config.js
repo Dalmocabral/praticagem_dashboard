@@ -9,6 +9,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['pwa-icon.svg'],
+      workbox: {
+        navigateFallbackDenylist: [/^\/data\.json/, /^\/healthz/, /^\/ping/, /^\/api\//],
+      },
       manifest: {
         name: 'Praticagem Rio Dashboard',
         short_name: 'Praticagem Rio',

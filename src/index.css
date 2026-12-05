@@ -726,3 +726,515 @@ body {
     padding: 6px;
   }
 }
+
+
+/* ============================================
+   INTERACTIVE ANIMATED RADAR LOADER
+   ============================================ */
+
+.radar-loader-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.12), transparent 45%),
+    var(--bg-color);
+}
+
+.radar-loader-card {
+  width: 100%;
+  max-width: 470px;
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.radar-loader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.radar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.radar-brand-icon {
+  color: #60a5fa;
+  animation: shipFloat 3s ease-in-out infinite;
+}
+
+@keyframes shipFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-4deg); }
+}
+
+.radar-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.radar-sound-btn:hover,
+.radar-sound-btn.active {
+  color: #e0f2fe;
+  border-color: rgba(59, 130, 246, 0.6);
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.radar-subtitle {
+  margin: 0 0 18px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.radar-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.radar-disc {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(15, 23, 42, 0.95) 72%);
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  box-shadow:
+    0 0 30px rgba(59, 130, 246, 0.2),
+    inset 0 0 35px rgba(14, 165, 233, 0.15);
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.radar-disc:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+.radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(56, 189, 248, 0.25);
+  pointer-events: none;
+}
+
+.ring-1 { width: 34%; height: 34%; }
+.ring-2 { width: 66%; height: 66%; }
+.ring-3 { width: 92%; height: 92%; }
+
+.radar-axis {
+  position: absolute;
+  background: rgba(56, 189, 248, 0.16);
+  pointer-events: none;
+}
+
+.axis-x {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.axis-y {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0.42) 0deg,
+    rgba(59, 130, 246, 0.12) 45deg,
+    transparent 95deg,
+    transparent 360deg
+  );
+  animation: radarRotate 3.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes radarRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.radar-ping-wave {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.9);
+  transform: translate(-50%, -50%) scale(0.2);
+  pointer-events: none;
+  animation: sonarRipple 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sonarRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(12);
+    opacity: 0;
+  }
+}
+
+.radar-center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 1.5px solid #38bdf8;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.radar-blip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  z-index: 4;
+}
+
+.radar-blip-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blip-color, #38bdf8);
+  box-shadow: 0 0 10px var(--blip-color, #38bdf8);
+  animation: blipPulse 2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.radar-blip.selected .radar-blip-dot {
+  transform: scale(1.45);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 0 14px var(--blip-color, #38bdf8);
+}
+
+.radar-blip-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.radar-blip:hover .radar-blip-tag,
+.radar-blip.selected .radar-blip-tag {
+  opacity: 1;
+}
+
+@keyframes blipPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.radar-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.radar-ping-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.radar-ping-btn:hover {
+  background: rgba(59, 130, 246, 0.28);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.radar-ping-btn:active {
+  transform: scale(0.97);
+}
+
+.ping-counter {
+  background: rgba(15, 23, 42, 0.75);
+  color: #38bdf8;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+
+.radar-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.radar-telemetry-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  font-size: 0.88rem;
+  color: #f8fafc;
+}
+
+.telemetry-sector {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.telemetry-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.sync-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sync-progress-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.sync-progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6, #38bdf8, #8b5cf6);
+  background-size: 200% 100%;
+  animation: shimmerBar 2s linear infinite;
+  transition: width 0.25s ease-out;
+}
+
+@keyframes shimmerBar {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.sync-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sync-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.8rem;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+.sync-step-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #334155;
+  flex-shrink: 0;
+}
+
+.sync-step.done {
+  color: #4ade80;
+}
+
+.sync-step.done .sync-step-indicator {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.sync-step.active {
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.sync-step.active .sync-step-indicator {
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+  animation: blipPulse 1s ease-in-out infinite;
+}
+
+.wake-notice {
+  margin-top: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.sync-retry-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+  font-size: 0.78rem;
+}
+
+.retry-now-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.2);
+  color: #fef3c7;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retry-now-btn:hover {
+  background: rgba(245, 158, 11, 0.35);
+}
+
+/* Botão discreto de atualização no cabeçalho do dashboard */
+.meta-update-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.refresh-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.refresh-inline-btn:hover {
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.refresh-inline-btn.spinning svg {
+  animation: radarRotate 1s linear infinite;
+  color: #60a5fa;
+}
+
+@media (max-width: 768px) {
+  .meta-update-row {
+    justify-content: flex-start;
+  }
+
+  .radar-loader-card {
+    padding: 18px 16px;
+  }
+
+  .radar-disc {
+    width: 205px;
+    height: 205px;
+  }
+}
